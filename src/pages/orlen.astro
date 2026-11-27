@@ -1,0 +1,850 @@
+---
+import QRCode from 'qrcode';
+
+const PAGE_URL = 'https://www.skcl.cz/orlen';
+
+const qrSvg = await QRCode.toString(PAGE_URL, {
+  type: 'svg',
+  margin: 1,
+  errorCorrectionLevel: 'M',
+  color: {
+    dark: '#000000',
+    light: '#ffffff',
+  },
+});
+
+type Lang = 'cz' | 'en' | 'pl';
+
+interface MatrixRow {
+  area: string;
+  level: 1 | 2 | 3;
+  tag: string;
+  detail: string;
+}
+
+interface ProofCard {
+  title: string;
+  scope: string;
+  role: string;
+  outcome: string;
+}
+
+interface ContentPack {
+  langLabel: string;
+  printBtn: string;
+  roleSubtitle: string;
+  location: string;
+  educationLine: string;
+  qrCaption: string;
+  introTitle: string;
+  introText: string;
+  introNote?: string;
+  archTitle: string;
+  archStep1Title: string;
+  archStep1Items: string[];
+  archStep2Title: string;
+  archStep2Items: string[];
+  archStep3Title: string;
+  archStep3Items: string[];
+  archDisclaimer: string;
+  aiTitle: string;
+  aiSubtitle: string;
+  aiBullets: { lead: string; text: string }[];
+  aiSecurityNote: string;
+  proofTitle: string;
+  proofLabels: { scope: string; role: string; outcome: string };
+  proofCards: ProofCard[];
+  matrixTitle: string;
+  matrixCols: { area: string; level: string; reality: string };
+  matrixLegend: string;
+  matrixRows: MatrixRow[];
+  footerNote: string;
+}
+
+const content: Record<Lang, ContentPack> = {
+  cz: {
+    langLabel: 'Čeština',
+    printBtn: 'Tisk A4 (ČB)',
+    roleSubtitle: 'IT analytik & projektový manažer | Systémová architektura a integrace',
+    location: 'Jirkov (15 min do Záluží)',
+    educationLine:
+      'Bc. Řízení podniku (VŠFS) · Certifikace ITIL 5 Foundation (2026) · Školení Manažer IT bezpečnosti (ISMS dle ISO/IEC 27001:2022)',
+    qrCaption: 'Online verze (CZ/EN/PL)',
+    introTitle: 'Proč jsem připravil tento přehled',
+    introText:
+      'V jednací místnosti nemáme projektor, a přitom se bavíme o architektuře a tocích dat. Na této jedné stránce najdete faktický souhrn mé praxe z energetického holdingu (11 let vedení IT provozu / 40 lidí, od r. 2020 architektura a projekty), koncepční pohled na propojení docházky, údržby a fakturace v SAPu a otevřené vymezení mých kompetencí.',
+    archTitle: 'Koncepční pohled na zadání: Docházka subdodavatelů → Údržba → Fakturace SAP',
+    archStep1Title: '[1] Zdrojová data',
+    archStep1Items: [
+      'Docházkové terminály subdodavatelů (vrátnice)',
+      'Montážní karty a CMMS (INFOR D7i)',
+      'Podklady LEV a kmenová data zakázek',
+    ],
+    archStep2Title: '[2] Integrační a validační vrstva',
+    archStep2Items: [
+      'API gateway / RFC / ETL & middleware (n8n)',
+      'Kontrola kmenových dat a platnosti oprávnění',
+      'Automatické párování hodin proti průchodům',
+      'Auditní stopa a zachycení výjimek před účtováním',
+    ],
+    archStep3Title: '[3] Výstupy a řízení',
+    archStep3Items: [
+      'Dashboard neshod (SQL datový model → Power BI)',
+      'Schvalovací workflow a pracovní agendy',
+      'SAP: vstup pouze zkontrolovaných podkladů k fakturaci',
+    ],
+    archDisclaimer:
+      'Procesní koncept vycházející ze zadání pozice. Konkrétní integrační vzor (API vs. ETL/DB pohledy) vždy volím až po analýze reálných rozhraní a skupinových standardů ORLEN.',
+    aiTitle: 'AI v integrační praxi: Must-have, ne Nice-to-have',
+    aiSubtitle:
+      'Využití AI nástrojů nepovažuji za doplněk, ale za nezbytný pracovní standard pro kvalitu a řízení rizik:',
+    aiBullets: [
+      {
+        lead: 'Efektivita a úspora času:',
+        text: 'rychlejší analýza datových struktur, tvorba SQL dotazů, dokumentace a návrh rozhraní.',
+      },
+      {
+        lead: 'Včasné odhalení chyb:',
+        text: 'zachycení nesrovnalostí a okrajových stavů dříve, než se stanou produkčním problémem.',
+      },
+      {
+        lead: 'Zkrácení a prevence řešení chyb:',
+        text: 'přímé zkrácení doby diagnostiky a eliminace chyb ještě před jejich vznikem.',
+      },
+    ],
+    aiSecurityNote: 'Vždy striktně v rámci firemních bezpečnostních pravidel a zásad ZOKB / ISO 27001.',
+    proofTitle: '4 konkrétní důkazy z praxe (Skupina Sev.en Česká Energie / Infotea)',
+    proofLabels: { scope: 'Zadání', role: 'Moje role', outcome: 'Výsledek' },
+    proofCards: [
+      {
+        title: 'SAP jako vstup/výstup & agendy nad daty',
+        scope: 'Propojení SAPu s okolními systémy: faktury, eNeschopenky (XML), časová data a docházka (K4 od IMA – DB tabulky).',
+        role: 'Integrační architekt – přenos a validace přes n8n, API gateway a RFC rozhraní.',
+        outcome: 'Spolehlivý tok dat z bodu A do B + vlastní pracovní agendy, pohledy a dashboardy pro vyhodnocení.',
+      },
+      {
+        title: 'Obměna docházky v elektrárně Počerady',
+        scope: 'Kompletní náhrada docházkového systému v nepřetržitém těžkém průmyslovém provozu.',
+        role: 'Projektový manažer – od výběru a koordinace dodavatele po ostrý přechod (cutover).',
+        outcome: 'Plná provozní stabilita bez narušení chodu elektrárny a čistá data pro mzdové/HR navázání.',
+      },
+      {
+        title: 'SQL, validace a koordinace migrací (Oracle → MS SQL)',
+        scope: 'Zajištění kvality kmenových dat a databázový přechod provozních aplikací z Oracle na MS SQL.',
+        role: 'Hands-on SQL a validační pravidla; u migrace zadavatel, koordinátor dodavatele a řízené spouštění skriptů nad tabulkami.',
+        outcome: 'Řízený přechod bez ztráty dat a automatizované kontroly nesouladů napříč dceřinými firmami.',
+      },
+      {
+        title: 'Governance, ZOKB & 11 let řízení IT provozu',
+        scope: 'Soulad s kybernetickým zákonem (ZOKB), elektronické podepisování (SIGNI), dokumentace (Wiki.js) a provozní SLA.',
+        role: 'Koordinace ZOKB, řízení přístupů a auditních stop; dříve 11 let vedení 40členného týmu IT provozu.',
+        outcome: 'Jasná auditovatelnost procesů, řízené předávání projektů do provozu a metodická opora (ITIL 5).',
+      },
+    ],
+    matrixTitle: 'Transparentní matice kompetencí (bez přikrášlení)',
+    matrixCols: { area: 'Oblast z inzerátu', level: 'Úroveň', reality: 'Reálná praxe a vymezení' },
+    matrixLegend: '●●● Přímá praxe / silná stránka   ·   ●●○ Architektura / koordinace   ·   ●○○ Otevřeně / adaptace',
+    matrixRows: [
+      {
+        area: 'Projektové řízení, dodavatelé, ITIL',
+        level: 3,
+        tag: 'PRAXE',
+        detail: '11 let vedení IT provozu (40 lidí) + 6 let řízení projektů a externích dodavatelů v energetice. Certifikace ITIL 5 Foundation (2026).',
+      },
+      {
+        area: 'SAP (Architektura a integrace)',
+        level: 3,
+        tag: 'INTEGRÁTOR',
+        detail: 'Zajišťuji, aby SAP spolehlivě poskytoval/přijímal data (faktury, eNeschopenky XML, docházka IMA K4) a stavím nad nimi agendy a dashboardy. Nejsem ABAP vývojář.',
+      },
+      {
+        area: 'Integrace, API, middleware, SQL',
+        level: 3,
+        tag: 'HANDS-ON',
+        detail: 'Praktická práce s n8n, API gateway, RFC rozhraními a pokročilým SQL. U migrace Oracle → MS SQL zadavatel, koordinátor a spouštění skriptů dodavatele nad tabulkami.',
+      },
+      {
+        area: 'Docházka, fakturace, bezpečnost (ZOKB)',
+        level: 3,
+        tag: 'PRAXE',
+        detail: 'Přímé nasazení v elektrárenském a těžebním prostředí, auditní stopy, přístupová práva. Absolvované školení Manažer IT bezpečnosti (ISO/IEC 27001:2022).',
+      },
+      {
+        area: 'Praktické využití AI v IT',
+        level: 3,
+        tag: 'MUST-HAVE',
+        detail: 'Každodenní pracovní nástroj pro analýzu, SQL, validaci integrační logiky a včasnou prevenci chyb – v mezích firemní bezpečnosti.',
+      },
+      {
+        area: 'Power BI a reporting',
+        level: 2,
+        tag: 'DATOVÁ VRSTVA',
+        detail: 'Navrhuji čisté SQL datové modely, pohledy a logiku dashboardů neshod; nejsem dedikovaný vizuální BI vývojář.',
+      },
+      {
+        area: 'CMMS (INFOR D7i)',
+        level: 1,
+        tag: 'OTEVŘENĚ',
+        detail: 'S konkrétním systémem INFOR D7i nemám přímou zkušenost. Znalost těžkých provozů a datových rozhraní mi umožňuje rychlou koordinaci se správci údržby.',
+      },
+      {
+        area: 'Jazyky (CZ / EN / PL)',
+        level: 2,
+        tag: 'CZ + EN',
+        detail: 'Čeština (rodilý mluvčí), Angličtina (aktivně pro vedení a dodavatele). Polsky nemluvím – polská verze této stránky slouží pro snadnější orientaci.',
+      },
+    ],
+    footerNote: 'Faktický podklad pro 2. kolo pohovoru · ORLEN Service Česká republika s.r.o. · www.skcl.cz/orlen',
+  },
+
+  en: {
+    langLabel: 'English',
+    printBtn: 'Print A4 (B&W)',
+    roleSubtitle: 'IT Analyst & Project Manager | System Architecture & Enterprise Integrations',
+    location: 'Jirkov, CZ (15 min to Záluží)',
+    educationLine:
+      'Bc. Business Management (VŠFS) · ITIL 5 Foundation Certified (2026) · IT Security Manager Training (ISMS per ISO/IEC 27001:2022)',
+    qrCaption: 'Online brief (CZ/EN/PL)',
+    introTitle: 'Why I prepared this brief',
+    introText:
+      'Since we are discussing system architecture and data flows without a projector, I prepared this single-page factual overview. It summarizes my hands-on track record in an energy holding (11 years leading a 40-person IT operations team; system architecture and projects since 2020), a conceptual view on matching contractor attendance with maintenance and SAP invoicing, and a transparent breakdown of my competencies.',
+    archTitle: 'Conceptual View of the Scope: Contractor Attendance → Maintenance → SAP Invoicing',
+    archStep1Title: '[1] Source Systems',
+    archStep1Items: [
+      'Contractor gate & attendance terminals',
+      'Work / job cards & CMMS (INFOR D7i)',
+      'LEV records & order master data',
+    ],
+    archStep2Title: '[2] Integration & Validation Layer',
+    archStep2Items: [
+      'API gateway / RFC / ETL & middleware (n8n)',
+      'Master data & authorization checks',
+      'Automated hour matching against gate logs',
+      'Audit trail & exception capture before billing',
+    ],
+    archStep3Title: '[3] Business Outputs',
+    archStep3Items: [
+      'Discrepancy dashboard (SQL data model → Power BI)',
+      'Approval workflow & operational agendas',
+      'SAP: only verified, approved data enters invoicing',
+    ],
+    archDisclaimer:
+      'Process concept derived from the role description. I always select the exact integration pattern (API vs. ETL/DB views) after analyzing actual interfaces and ORLEN group standards.',
+    aiTitle: 'AI in Integration Delivery: A Must-Have, Not a Nice-to-Have',
+    aiSubtitle:
+      'I consider AI tools an operational necessity for delivery speed, data quality, and risk prevention:',
+    aiBullets: [
+      {
+        lead: 'Efficiency & time savings:',
+        text: 'faster data structure analysis, SQL querying, interface design, and technical documentation.',
+      },
+      {
+        lead: 'Early error detection:',
+        text: 'spotting anomalies and edge cases before they escalate into production incidents.',
+      },
+      {
+        lead: 'Faster troubleshooting & prevention:',
+        text: 'shortening resolution times and eliminating errors proactively before they occur.',
+      },
+    ],
+    aiSecurityNote: 'Always applied strictly within corporate security policies and ZOKB / ISO 27001 governance.',
+    proofTitle: '4 Factual Proof Points from Practice (Sev.en Česká Energie / Infotea)',
+    proofLabels: { scope: 'Context', role: 'My role', outcome: 'Outcome' },
+    proofCards: [
+      {
+        title: 'SAP as Input/Output & Operational Agendas',
+        scope: 'Integrating SAP with operational systems: invoices, XML e-sick notes, and employee time/attendance data (IMA K4 via DB tables).',
+        role: 'Integration architect – data movement and validation via n8n, API gateway, and RFC interfaces.',
+        outcome: 'Reliable A-to-B data flow plus custom operational agendas, views, and dashboards for business evaluation.',
+      },
+      {
+        title: 'Attendance Replacement at Počerady Power Plant',
+        scope: 'End-to-end replacement of the attendance system in a continuous heavy industrial environment.',
+        role: 'Project manager – from vendor selection and coordination through cutover and stabilization.',
+        outcome: 'Full operational continuity without plant disruption and clean upstream data for HR/payroll.',
+      },
+      {
+        title: 'SQL, Validation & Migration Coordination (Oracle → MS SQL)',
+        scope: 'Master data quality controls and database transition of operational applications from Oracle to MS SQL.',
+        role: 'Hands-on SQL and validation rules; for the migration, defined vendor specs, coordinated execution, and ran vendor-prepared scripts at the table level.',
+        outcome: 'Controlled migration without data loss and automated discrepancy checks across group subsidiaries.',
+      },
+      {
+        title: 'Governance, Cybersecurity (ZOKB) & 11 Years in IT Ops',
+        scope: 'Cybersecurity Act compliance (ZOKB), electronic signing (SIGNI), knowledge base (Wiki.js), and SLA operations.',
+        role: 'Coordinated ZOKB, access rights, and audit trails; previously led a 40-person IT Service Delivery team for 11 years.',
+        outcome: 'Auditable processes, structured handover into operations, and ITIL 5 methodology alignment.',
+      },
+    ],
+    matrixTitle: 'Transparent Competency Matrix (No Overstating)',
+    matrixCols: { area: 'Requirement', level: 'Level', reality: 'Factual Track Record & Boundaries' },
+    matrixLegend: '●●● Direct hands-on strength   ·   ●●○ Architecture / coordination   ·   ●○○ Transparent / fast ramp-up',
+    matrixRows: [
+      {
+        area: 'Project Management, Vendors, ITIL',
+        level: 3,
+        tag: 'STRONG',
+        detail: '11 years leading IT operations (40 people) + 6 years managing enterprise projects and external vendors in energy. ITIL 5 Foundation certified (2026).',
+      },
+      {
+        area: 'SAP (Architecture & Integration)',
+        level: 3,
+        tag: 'ARCHITECT',
+        detail: 'I ensure SAP reliably outputs/receives required data (invoices, XML e-sick notes, IMA K4 attendance) and build agendas/dashboards on top. Not an ABAP developer.',
+      },
+      {
+        area: 'Integrations, API, Middleware, SQL',
+        level: 3,
+        tag: 'HANDS-ON',
+        detail: 'Practical experience with n8n, API gateway, RFC interfaces, and advanced SQL. On Oracle → MS SQL migration: vendor specification, coordination, and table-level script execution.',
+      },
+      {
+        area: 'Attendance, Invoicing, Security (ZOKB)',
+        level: 3,
+        tag: 'STRONG',
+        detail: 'Direct delivery in power plant and mining environments, audit trails, access governance. Completed IT Security Manager training (ISO/IEC 27001:2022).',
+      },
+      {
+        area: 'Practical AI Adoption in IT',
+        level: 3,
+        tag: 'MUST-HAVE',
+        detail: 'Core daily tool for data analysis, SQL, integration logic checks, and early error prevention – strictly within corporate security rules.',
+      },
+      {
+        area: 'Power BI & Reporting',
+        level: 2,
+        tag: 'DATA LAYER',
+        detail: 'I design clean SQL data models, views, and discrepancy dashboard logic; not a dedicated visual BI developer.',
+      },
+      {
+        area: 'CMMS (INFOR D7i)',
+        level: 1,
+        tag: 'OPENLY',
+        detail: 'No direct hands-on experience with INFOR D7i specifically. Strong heavy-industry and interface background enables fast coordination with maintenance owners.',
+      },
+      {
+        area: 'Languages (CZ / EN / PL)',
+        level: 2,
+        tag: 'CZ + EN',
+        detail: 'Czech (native), English (active for management and vendors). I do not speak Polish – the Polish version of this brief is provided purely for convenience.',
+      },
+    ],
+    footerNote: 'Factual interview brief · ORLEN Service Česká republika s.r.o. · www.skcl.cz/orlen',
+  },
+
+  pl: {
+    langLabel: 'Polski',
+    printBtn: 'Druk A4 (Cz-B)',
+    roleSubtitle: 'Analityk IT i Project Manager | Architektura systemów i integracje',
+    location: 'Jirkov (15 min do Záluží)',
+    educationLine:
+      'Lic. Zarządzanie przedsiębiorstwem (VŠFS) · Certyfikat ITIL 5 Foundation (2026) · Szkolenie: Menedżer Bezpieczeństwa IT (ISMS wg ISO/IEC 27001:2022)',
+    qrCaption: 'Wersja online (CZ/EN/PL)',
+    introTitle: 'Dlaczego przygotowałem to zestawienie',
+    introText:
+      'Ponieważ rozmawiamy o architekturze systemów i przepływach danych bez projektora, przygotowałem jednostronicowe, rzeczowe podsumowanie. Zawiera ono moje doświadczenie z grupy energetycznej (11 lat zarządzania operacjami IT / 40 osób, od 2020 r. architektura i projekty), koncepcyjne spojrzenie na powiązanie ewidencji czasu pracy z utrzymaniem ruchu i fakturowaniem w SAP oraz przejrzysty opis kompetencji.',
+    introNote: 'Uwaga: rozmowę poprowadzimy po angielsku (lub czesku) – wersja polska służy wyłącznie Państwa wygodzie.',
+    archTitle: 'Koncepcja zadania: Ewidencja podwykonawców → Utrzymanie ruchu → Fakturowanie SAP',
+    archStep1Title: '[1] Dane źródłowe',
+    archStep1Items: [
+      'Terminale RCP podwykonawców (bramki)',
+      'Karty montażowe i CMMS (INFOR D7i)',
+      'Dokumenty LEV i dane podstawowe zleceń',
+    ],
+    archStep2Title: '[2] Warstwa integracji i walidacji',
+    archStep2Items: [
+      'API gateway / RFC / ETL i middleware (n8n)',
+      'Kontrola danych podstawowych i uprawnień',
+      'Automatyczne parowanie godzin z wejściami',
+      'Ślad audytowy i wychwytywanie wyjątków przed księgowaniem',
+    ],
+    archStep3Title: '[3] Wyniki dla biznesu',
+    archStep3Items: [
+      'Dashboard rozbieżności (model SQL → Power BI)',
+      'Workflow akceptacji i agendy robocze',
+      'SAP: do fakturowania trafiają tylko zweryfikowane dane',
+    ],
+    archDisclaimer:
+      'Koncepcja procesowa wynikająca z opisu stanowiska. Docelowy wzorzec integracji (API vs. ETL/widoki DB) dobieram zawsze po analizie realnych interfejsów i standardów Grupy ORLEN.',
+    aiTitle: 'AI w praktyce integracyjnej: Must-have, a nie Nice-to-have',
+    aiSubtitle:
+      'Wykorzystanie narzędzi AI traktuję jako niezbędny standard pracy dla jakości i zarządzania ryzykiem:',
+    aiBullets: [
+      {
+        lead: 'Efektywność i oszczędność czasu:',
+        text: 'szybsza analiza struktur danych, praca z SQL, projektowanie interfejsów i dokumentacja.',
+      },
+      {
+        lead: 'Wczesne wykrywanie błędów:',
+        text: 'wychwytywanie anomalii i przypadków brzegowych, zanim staną się problemem produkcyjnym.',
+      },
+      {
+        lead: 'Skrócenie czasu napraw i prewencja:',
+        text: 'szybsza diagnostyka oraz eliminacja błędów jeszcze przed ich wystąpieniem.',
+      },
+    ],
+    aiSecurityNote: 'Zawsze ściśle w ramach firmowych zasad bezpieczeństwa oraz regulacji ZOKB / ISO 27001.',
+    proofTitle: '4 konkretne przykłady z praktyki (Grupa Sev.en Česká Energie / Infotea)',
+    proofLabels: { scope: 'Zakres', role: 'Moja rola', outcome: 'Efekt' },
+    proofCards: [
+      {
+        title: 'SAP jako wejście/wyjście i agendy nad danymi',
+        scope: 'Integracja SAP z systemami operacyjnymi: faktury, e-zwolnienia (XML), dane o czasie pracy i obecności (K4 firmy IMA – tabele bazodanowe).',
+        role: 'Architekt integracji – transfer i walidacja danych przez n8n, API gateway i interfejsy RFC.',
+        outcome: 'Niezawodny przepływ z punktu A do B oraz dedykowane agendy, widoki i dashboardy do analizy.',
+      },
+      {
+        title: 'Wymiana systemu RCP w elektrowni Počerady',
+        scope: 'Kompleksowa wymiana systemu rejestracji czasu pracy w ciężkim ruchu ciągłym.',
+        role: 'Project Manager – od wyboru i koordynacji dostawcy aż po wdrożenie (cutover) i stabilizację.',
+        outcome: 'Pełna ciągłość operacyjna elektrowni i spójne dane dla dalszych procesów HR/płacowych.',
+      },
+      {
+        title: 'SQL, walidacja i koordynacja migracji (Oracle → MS SQL)',
+        scope: 'Kontrola jakości danych podstawowych oraz migracja baz danych aplikacji z Oracle na MS SQL.',
+        role: 'Praktyczny SQL i reguły walidacji; przy migracji specyfikacja dla dostawcy, koordynacja prac oraz kontrolowane uruchamianie skryptów na poziomie tabel.',
+        outcome: 'Bezpieczne przejście bez utraty danych i zautomatyzowana kontrola rozbieżności w spółkach grupy.',
+      },
+      {
+        title: 'Governance, cyberbezpieczeństwo (ZOKB) i 11 lat w IT Ops',
+        scope: 'Zgodność z ustawą o cyberbezpieczeństwie (ZOKB), podpis elektroniczny (SIGNI), baza wiedzy (Wiki.js) i SLA.',
+        role: 'Koordynacja ZOKB, zarządzanie uprawnieniami i śladem audytowym; wcześniej 11 lat kierowania 40-osobowym zespołem operacji IT.',
+        outcome: 'Pełna audytowalność procesów, uporządkowane przekazywanie do utrzymania oraz standard ITIL 5.',
+      },
+    ],
+    matrixTitle: 'Przejrzysta macierz kompetencji (bez upiększania)',
+    matrixCols: { area: 'Obszar z ogłoszenia', level: 'Poziom', reality: 'Realna praktyka i zakres' },
+    matrixLegend: '●●● Bezpośrednia praktyka   ·   ●●○ Architektura / koordynacja   ·   ●○○ Otwarcie / szybka adaptacja',
+    matrixRows: [
+      {
+        area: 'Zarządzanie projektami, dostawcy, ITIL',
+        level: 3,
+        tag: 'PRAKTYKA',
+        detail: '11 lat kierowania operacjami IT (40 osób) + 6 lat prowadzenia projektów i koordynacji dostawców w energetyce. Certyfikat ITIL 5 Foundation (2026).',
+      },
+      {
+        area: 'SAP (Architektura i integracje)',
+        level: 3,
+        tag: 'ARCHITEKT',
+        detail: 'Dbam, aby SAP niezawodnie dostarczał/odbierał dane (faktury, e-zwolnienia XML, RCP IMA K4) i buduję nad nimi agendy oraz dashboardy. Nie jestem programistą ABAP.',
+      },
+      {
+        area: 'Integracje, API, middleware, SQL',
+        level: 3,
+        tag: 'HANDS-ON',
+        detail: 'Praktyczna praca z n8n, API gateway, interfejsami RFC i zaawansowanym SQL. Migracja Oracle → MS SQL: specyfikacja, koordynacja i uruchamianie skryptów dostawcy na tabelach.',
+      },
+      {
+        area: 'RCP, fakturowanie, bezpieczeństwo (ZOKB)',
+        level: 3,
+        tag: 'PRAKTYKA',
+        detail: 'Wdrożenia w energetyce i górnictwie, ślad audytowy, zarządzanie dostępami. Ukończone szkolenie Menedżer Bezpieczeństwa IT (ISO/IEC 27001:2022).',
+      },
+      {
+        area: 'Praktyczne wykorzystanie AI w IT',
+        level: 3,
+        tag: 'MUST-HAVE',
+        detail: 'Codzienne narzędzie pracy przy analizie, SQL, weryfikacji logiki integracji i wczesnym zapobieganiu błędom – w granicach bezpieczeństwa danych.',
+      },
+      {
+        area: 'Power BI i raportowanie',
+        level: 2,
+        tag: 'WARSTWA DANYCH',
+        detail: 'Projektuję czyste modele danych SQL, widoki i logikę dashboardów rozbieżności; nie jestem dedykowanym deweloperem wizualizacji BI.',
+      },
+      {
+        area: 'CMMS (INFOR D7i)',
+        level: 1,
+        tag: 'OTWARCIE',
+        detail: 'Nie mam bezpośredniego doświadczenia z INFOR D7i. Znajomość przemysłu ciężkiego i interfejsów danych pozwala na szybką koordynację z zespołem utrzymania ruchu.',
+      },
+      {
+        area: 'Języki (CZ / EN / PL)',
+        level: 2,
+        tag: 'CZ + EN',
+        detail: 'Czeski (ojczysty), angielski (aktywny w rozmowach z zarządem i dostawcami). Nie mówię po polsku – polska wersja tej strony jest wyrazem szacunku i wygody.',
+      },
+    ],
+    footerNote: 'Rzeczowe podsumowanie na 2. etap rozmowy · ORLEN Service Česká republika s.r.o. · www.skcl.cz/orlen',
+  },
+};
+
+function renderDots(level: 1 | 2 | 3): string {
+  return '●'.repeat(level) + '○'.repeat(3 - level);
+}
+---
+
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>David Skácel — Executive Brief | ORLEN Service</title>
+  </head>
+
+  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-red-100 print:bg-white print:text-black">
+    <!-- Horní ovládací lišta (pouze obrazovka, při tisku se skryje) -->
+    <nav
+      class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur print:hidden"
+      aria-label="Výběr jazyka"
+    >
+      <div class="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-2.5">
+        <div class="flex items-center gap-1.5" role="tablist">
+          {(['cz', 'en', 'pl'] as Lang[]).map((code) => (
+            <button
+              type="button"
+              data-lang-btn={code}
+              role="tab"
+              aria-selected={code === 'cz' ? 'true' : 'false'}
+              class:list={[
+                'cursor-pointer rounded-md border px-3 py-1.5 text-xs font-semibold tracking-wide uppercase transition-colors',
+                code === 'cz'
+                  ? 'border-red-700 bg-red-700 text-white'
+                  : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50',
+              ]}
+            >
+              {code.toUpperCase()}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          id="print-btn"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-slate-900 hover:bg-slate-50"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-3.5 w-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span id="print-btn-label">{content.cz.printBtn}</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Hlavní obsah – vykresleno pro všechny 3 jazyky, přepínání okamžitě bez znovunačtení -->
+    <main class="mx-auto max-w-4xl px-4 py-6 print:max-w-none print:px-0 print:py-0">
+      {(['cz', 'en', 'pl'] as Lang[]).map((code) => {
+        const t = content[code];
+        return (
+          <article
+            data-lang-panel={code}
+            class:list={[
+              'rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8 print:rounded-none print:border-0 print:p-0 print:shadow-none',
+              code !== 'cz' && 'hidden',
+            ]}
+          >
+            <!-- 1. HLAVIČKA + QR KÓD -->
+            <header class="flex flex-col justify-between gap-4 border-b-2 border-slate-900 pb-4 sm:flex-row sm:items-start print:flex-row print:items-start print:gap-3 print:border-b print:border-black print:pb-2.5">
+              <div class="space-y-1.5 print:space-y-0.5">
+                <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+                  <h1 class="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl print:text-[16pt] print:leading-tight print:text-black">
+                    David Skácel
+                  </h1>
+                  <span class="text-xs font-semibold tracking-wider text-red-700 uppercase print:text-[8pt] print:text-black">
+                    Executive Brief · {code.toUpperCase()}
+                  </span>
+                </div>
+
+                <p class="text-sm font-semibold text-slate-800 sm:text-base print:text-[9.5pt] print:leading-snug print:text-black">
+                  {t.roleSubtitle}
+                </p>
+
+                <p class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600 print:text-[8pt] print:text-black">
+                  <span>d.skacel@outlook.cz</span>
+                  <span>·</span>
+                  <span>+420 602 785 815</span>
+                  <span>·</span>
+                  <span>{t.location}</span>
+                  <span>·</span>
+                  <span class="font-medium">www.skcl.cz</span>
+                </p>
+
+                <p class="pt-0.5 text-xs text-slate-700 print:pt-0 print:text-[7.5pt] print:leading-tight print:text-black">
+                  {t.educationLine}
+                </p>
+              </div>
+
+              <!-- Vektorový QR kód (ostrý v ČB tisku, skrytý jen pokud nechceš na mobilu, ale viditelný vždy v tisku i na desktopu) -->
+              <div class="hidden shrink-0 flex-col items-center rounded border border-slate-300 bg-white p-1.5 sm:flex print:flex print:border-black print:p-1">
+                <div class="qr-box h-16 w-16 print:h-[17mm] print:w-[17mm]" set:html={qrSvg} />
+                <span class="mt-1 text-[9px] font-semibold tracking-tight text-slate-700 print:mt-0.5 print:text-[6.5pt] print:text-black">
+                  {t.qrCaption}
+                </span>
+              </div>
+            </header>
+
+            <!-- ÚVODNÍ KONTEXT -->
+            <section class="mt-4 rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 print:mt-2 print:rounded-none print:border print:border-black print:bg-white print:px-2.5 print:py-1.5">
+              <h2 class="text-xs font-bold tracking-wider text-slate-900 uppercase print:text-[8pt] print:text-black">
+                {t.introTitle}
+              </h2>
+              <p class="mt-1 text-sm leading-relaxed text-slate-700 print:mt-0.5 print:text-[8pt] print:leading-snug print:text-black">
+                {t.introText}
+              </p>
+              {t.introNote && (
+                <p class="mt-1.5 text-xs font-medium italic text-slate-600 print:mt-0.5 print:text-[7.5pt] print:text-black">
+                  {t.introNote}
+                </p>
+              )}
+            </section>
+
+            <!-- 2. KONCEPČNÍ SCHÉMA INTEGRACE -->
+            <section class="mt-6 break-inside-avoid print:mt-2.5">
+              <h2 class="text-sm font-bold tracking-wide text-slate-950 uppercase print:text-[8.5pt] print:text-black">
+                {t.archTitle}
+              </h2>
+
+              <div class="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3 print:mt-1.5 print:grid-cols-3 print:gap-2">
+                <!-- Krok 1 -->
+                <div class="relative rounded-lg border border-slate-300 bg-white p-3.5 print:rounded-none print:border print:border-black print:p-2">
+                  <div class="text-xs font-bold tracking-wide text-slate-900 uppercase print:text-[7.5pt] print:text-black">
+                    {t.archStep1Title}
+                  </div>
+                  <ul class="mt-2 space-y-1.5 text-xs text-slate-700 print:mt-1 print:space-y-0.5 print:text-[7.5pt] print:leading-tight print:text-black">
+                    {t.archStep1Items.map((item) => (
+                      <li class="flex gap-1.5">
+                        <span class="font-bold">▪</span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <!-- Krok 2 (jádro – silnější plný rámeček pro okamžité odlišení i v ČB tisku) -->
+                <div class="relative rounded-lg border-2 border-red-700 bg-red-50/30 p-3.5 print:rounded-none print:border-[1.5px] print:border-black print:bg-white print:p-2">
+                  <div class="text-xs font-bold tracking-wide text-red-800 uppercase print:text-[7.5pt] print:text-black">
+                    {t.archStep2Title}
+                  </div>
+                  <ul class="mt-2 space-y-1.5 text-xs text-slate-800 print:mt-1 print:space-y-0.5 print:text-[7.5pt] print:leading-tight print:text-black">
+                    {t.archStep2Items.map((item) => (
+                      <li class="flex gap-1.5">
+                        <span class="font-bold">→</span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <!-- Krok 3 (přerušovaný/pevný kontrast) -->
+                <div class="relative rounded-lg border border-slate-900 bg-white p-3.5 print:rounded-none print:border print:border-dashed print:border-black print:p-2">
+                  <div class="text-xs font-bold tracking-wide text-slate-950 uppercase print:text-[7.5pt] print:text-black">
+                    {t.archStep3Title}
+                  </div>
+                  <ul class="mt-2 space-y-1.5 text-xs text-slate-700 print:mt-1 print:space-y-0.5 print:text-[7.5pt] print:leading-tight print:text-black">
+                    {t.archStep3Items.map((item) => (
+                      <li class="flex gap-1.5">
+                        <span class="font-bold">✓</span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <p class="mt-2 text-xs italic text-slate-600 print:mt-1 print:text-[7pt] print:leading-tight print:text-black">
+                {t.archDisclaimer}
+              </p>
+            </section>
+
+            <!-- 3. AI: MUST-HAVE BLOK -->
+            <section class="mt-5 break-inside-avoid rounded-lg border-l-4 border-red-700 border-y border-r border-slate-200 bg-white p-4 print:mt-2.5 print:rounded-none print:border print:border-l-[3px] print:border-black print:px-2.5 print:py-1.5">
+              <div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline print:flex-row">
+                <h2 class="text-sm font-bold text-slate-950 print:text-[8.5pt] print:text-black">
+                  {t.aiTitle}
+                </h2>
+                <span class="text-[11px] font-medium text-slate-600 print:text-[7pt] print:text-black">
+                  {t.aiSecurityNote}
+                </span>
+              </div>
+              <p class="mt-1 text-xs text-slate-700 print:mt-0.5 print:text-[7.5pt] print:text-black">
+                {t.aiSubtitle}
+              </p>
+              <ul class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3 print:mt-1 print:grid-cols-3 print:gap-2">
+                {t.aiBullets.map((b) => (
+                  <li class="text-xs leading-snug text-slate-800 print:text-[7.5pt] print:leading-tight print:text-black">
+                    <strong class="font-semibold text-slate-950 print:text-black">{b.lead}</strong>{' '}
+                    {b.text}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <!-- 4. ČTYŘI REÁLNÉ DŮKAZY Z PRAXE -->
+            <section class="mt-6 break-inside-avoid print:mt-2.5">
+              <h2 class="text-sm font-bold tracking-wide text-slate-950 uppercase print:text-[8.5pt] print:text-black">
+                {t.proofTitle}
+              </h2>
+
+              <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 print:mt-1.5 print:grid-cols-2 print:gap-2">
+                {t.proofCards.map((card) => (
+                  <div class="rounded-lg border border-slate-200 bg-white p-3.5 print:rounded-none print:border print:border-black print:p-2">
+                    <h3 class="text-xs font-bold text-slate-950 sm:text-sm print:text-[8pt] print:text-black">
+                      {card.title}
+                    </h3>
+                    <dl class="mt-2 space-y-1 text-xs leading-snug text-slate-700 print:mt-1 print:space-y-0.5 print:text-[7.3pt] print:leading-tight print:text-black">
+                      <div>
+                        <dt class="inline font-semibold text-slate-900 print:text-black">{t.proofLabels.scope}: </dt>
+                        <dd class="inline">{card.scope}</dd>
+                      </div>
+                      <div>
+                        <dt class="inline font-semibold text-slate-900 print:text-black">{t.proofLabels.role}: </dt>
+                        <dd class="inline">{card.role}</dd>
+                      </div>
+                      <div>
+                        <dt class="inline font-semibold text-slate-900 print:text-black">{t.proofLabels.outcome}: </dt>
+                        <dd class="inline">{card.outcome}</dd>
+                      </div>
+                    </dl>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <!-- 5. TRANSPARENTNÍ MATICE KOMPETENCÍ -->
+            <section class="mt-6 break-inside-avoid print:mt-2.5">
+              <div class="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline print:flex-row">
+                <h2 class="text-sm font-bold tracking-wide text-slate-950 uppercase print:text-[8.5pt] print:text-black">
+                  {t.matrixTitle}
+                </h2>
+                <span class="text-[11px] font-medium text-slate-600 print:text-[7pt] print:text-black">
+                  {t.matrixLegend}
+                </span>
+              </div>
+
+              <div class="mt-2.5 overflow-x-auto print:mt-1 print:overflow-visible">
+                <table class="w-full border-collapse text-left text-xs print:text-[7.3pt]">
+                  <thead>
+                    <tr class="border-b-2 border-slate-900 text-[11px] font-bold tracking-wider text-slate-900 uppercase print:border-b print:border-black print:text-[7pt] print:text-black">
+                      <th class="py-2 pr-3 sm:w-[26%] print:py-1 print:pr-2">{t.matrixCols.area}</th>
+                      <th class="py-2 pr-3 sm:w-[16%] print:py-1 print:pr-2">{t.matrixCols.level}</th>
+                      <th class="py-2 print:py-1">{t.matrixCols.reality}</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 print:divide-black/40">
+                    {t.matrixRows.map((row) => (
+                      <tr class="align-top">
+                        <td class="py-2 pr-3 font-semibold text-slate-950 print:py-1 print:pr-2 print:leading-tight print:text-black">
+                          {row.area}
+                        </td>
+                        <td class="py-2 pr-3 whitespace-nowrap print:py-1 print:pr-2 print:leading-tight">
+                          <span class="font-mono text-[11px] tracking-tighter text-slate-950 print:text-[7.5pt] print:text-black">
+                            {renderDots(row.level)}
+                          </span>
+                          <span class="ml-1.5 inline-block rounded border border-slate-300 px-1.5 py-0.5 text-[9.5px] font-bold tracking-wide text-slate-800 print:ml-1 print:rounded-none print:border-black print:px-1 print:py-0 print:text-[6.5pt] print:text-black">
+                            {row.tag}
+                          </span>
+                        </td>
+                        <td class="py-2 leading-snug text-slate-700 print:py-1 print:leading-tight print:text-black">
+                          {row.detail}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- PATIČKA -->
+            <footer class="mt-6 border-t border-slate-200 pt-3 text-center text-[11px] text-slate-500 print:mt-2 print:border-black print:pt-1 print:text-[6.8pt] print:text-black">
+              {t.footerNote}
+            </footer>
+          </article>
+        );
+      })}
+    </main>
+
+    <script>
+      const buttons = document.querySelectorAll<HTMLButtonElement>('[data-lang-btn]');
+      const panels = document.querySelectorAll<HTMLElement>('[data-lang-panel]');
+      const printBtn = document.getElementById('print-btn');
+      const printBtnLabel = document.getElementById('print-btn-label');
+
+      const printLabels: Record<string, string> = {
+        cz: 'Tisk A4 (ČB)',
+        en: 'Print A4 (B&W)',
+        pl: 'Druk A4 (Cz-B)',
+      };
+
+      const htmlLangs: Record<string, string> = {
+        cz: 'cs',
+        en: 'en',
+        pl: 'pl',
+      };
+
+      function setLang(lang: string) {
+        const target = ['cz', 'en', 'pl'].includes(lang) ? lang : 'cz';
+
+        panels.forEach((panel) => {
+          panel.classList.toggle('hidden', panel.dataset.langPanel !== target);
+        });
+
+        buttons.forEach((btn) => {
+          const active = btn.dataset.langBtn === target;
+          btn.setAttribute('aria-selected', String(active));
+          btn.classList.toggle('bg-red-700', active);
+          btn.classList.toggle('border-red-700', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('bg-white', !active);
+          btn.classList.toggle('border-slate-300', !active);
+          btn.classList.toggle('text-slate-700', !active);
+        });
+
+        if (printBtnLabel) {
+          printBtnLabel.textContent = printLabels[target] ?? printLabels.cz;
+        }
+        document.documentElement.lang = htmlLangs[target] ?? 'cs';
+
+        const url = new URL(window.location.href);
+        url.searchParams.set('lang', target);
+        window.history.replaceState({}, '', url.toString());
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.langBtn) setLang(btn.dataset.langBtn);
+        });
+      });
+
+      printBtn?.addEventListener('click', () => window.print());
+
+      const initialLang = new URLSearchParams(window.location.search).get('lang');
+      if (initialLang) setLang(initialLang.toLowerCase());
+    </script>
+
+    <style>
+      .qr-box :global(svg) {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      @page {
+        size: A4 portrait;
+        margin: 9mm 10mm;
+      }
+
+      @media print {
+        html,
+        body {
+          background: #ffffff !important;
+          color: #000000 !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+      }
+    </style>
+  </body>
+</html>
